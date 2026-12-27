@@ -1,11 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
-    <title>My First Project</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الذاكرة الغامضة</title>
+<style>
+  body{
+    margin:0; font-family:Arial; text-align:center; color:white;
+    background: linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    min-height:100vh; padding:20px;
+  }
+  h1{ color:#e0aaff; text-shadow:0 0 20px #9d4edd; }
+  .info{ display:flex; justify-content:center; gap:20px; font-size:18px; margin:15px; flex-wrap:wrap;}
+  .info span{ background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px; border:1px solid #9d4edd;}
+  #board{
+    display:grid; grid-template-columns:repeat(4,80px); gap:12px;
+    justify-content:center; margin:20px auto;
+  }
+  .card{
+    width:80px; height:80px; font-size:38px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg,#3c096c,#10002b);
+    border:2px solid #9d4edd; border-radius:15px;
+    box-shadow:0 0 15px rgba(157,78,221,0.6);
+    transition:0.3s; user-select:none;
+  }
+  .card:hover{ transform:scale(1.05); box-shadow:0 0 25px #e0aaff; }
+  .card.open{ background:linear-gradient(145deg,#5a189a,#240046); }
+  .card.done{ background:#2a9d8f; border-color:#80ffdb; box-shadow:0 0 20px #80ffdb; }
+  button{
+    background:linear-gradient(90deg,#9d4edd,#5a189a); color:white; border:none;
+    padding:12px 30px; font-size:18px; border-radius:25px; cursor:pointer;
+    box-shadow:0 0 20px #9d4edd;
+  }
+  button:hover{ transform:scale(1.05); }
+  #msg{ font-size:22px; color:#ffd60a; min-height:30px; }
+</style>
 </head>
 <body>
-    <h1>Hello World!</h1>
-    <p>My name is Farha</p>
-    <h2>Future Software Engineer</h2>
+
+<h1>🔮 لعبة الذاكرة الغامضة 🔮</h1>
+<div class="info">
+  <span>المستوى: <b id="level">1</b></span>
+  <span>المحاولات Attempts: <b id="attempts">0</b></span>
+  <span>الوقت: <b id="time">60</b> ثانية</span>
+</div>
+
+<div id="msg">دوسي ابدأي والاقي كل كارتين زي بعض!</div>
+<div id="board"></div>
+<button onclick="startGame()">ابدأي من جديد ▶️</button>
+
+<script>
+let emojis = ['🔮','🌙','⭐','🦉','🕸️','💜','👁️','🗝️'];
+let first=null, second=null, lock=false;
+let attempts=0, matched=0, level=1, time=60, timer;
+
+function startGame(){
+  attempts=0; matched=0; time = 65 - (level*5);
+  if(time < 25) time = 25;
+  document.getElementById('attempts').textContent=attempts;
+  document.getElementById('level').textContent=level;
+  document.getElementById('time').textContent=time;
+  document.getElementById('msg').textContent='ركزي كويس... 👀';
+
+  let cards = [...emojis, ...emojis].sort(()=>Math.random()-0.5);
+  let board = document.getElementById('board');
+  board.innerHTML='';
+
+  cards.forEach(e=>{
+    let div=document.createElement('div');
+    div.className='card';
+    div.dataset.emoji=e;
+    div.textContent='?';
+    div.onclick=()=>flip(div);
+    board.appendChild(div);
+  });
+
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    time--;
+    document.getElementById('time').textContent=time;
+    if(time<=0){
+      clearInterval(timer);
+      document.getElementById('msg').textContent='⏰ الوقت خلص! حاولي تاني';
+      lock=true;
+    }
+  },1000);
+  lock=false; first=null; second=null;
+}
+
+function flip(card){
+  if(lock || card.classList.contains('open')) return;
+  card.textContent=card.dataset.emoji;
+  card.classList.add('open');
+
+  if(!first){ first=card; return; }
+  second=card; lock=true;
+  attempts++;
+  document.getElementById('attempts').textContent=attempts;
+
+  if(first.dataset.emoji === second.dataset.emoji){
+    first.classList.add('done'); second.classList.add('done');
+    matched++;
+    first=null; second=null; lock=false;
+    if(matched===8){
+      clearInterval(timer);
+      document.getElementById('msg').textContent='🎉 كسبتي المستوى '+level+'! اللي بعده أصعب';
+      level++;
+      setTimeout(startGame,2000);
+    }
+  } else {
+    setTimeout(()=>{
+      first.textContent='?'; second.textContent='?';
+      first.classList.remove('open'); second.classList.remove('open');
+      first=null; second=null; lock=false;
+    },700);
+  }
+}
+startGame();
+</script>
 </body>
 </html>
